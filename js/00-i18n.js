@@ -365,6 +365,7 @@ const I18N_EN = {
   'Lunas': 'Settled',
   'Profil': 'Profile',
   'Bantu keluarga & teman': 'Help family & friends',
+  'Jika opsi tidak muncul, aplikasi mungkin sudah terpasang.': 'If the option does not appear, the app may already be installed.',
   '⬇️ Pasang Aplikasi': '⬇️ Install App',
   'Pasang App': 'Install App',
   'Pasang aplikasi': 'Install app',

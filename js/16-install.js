@@ -21,9 +21,15 @@ async function handleInstallClick() {
   const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const box = document.querySelector('#install-help-text');
   if (box) {
-    box.innerHTML = ios
-      ? '<ol><li>Buka lacakduit.asia di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li></ol>'
-      : '<ol><li>Buka lacakduit.asia di <b>Chrome</b> atau <b>Edge</b>.</li><li>Buka menu browser (⋮ di HP, atau ikon pasang <b>⊕</b> di kolom alamat pada komputer).</li><li>Pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</li></ol><p>Jika opsi tidak muncul, aplikasi mungkin sudah terpasang.</p>';
+    const edge = /edg\//i.test(ua), android = /android/i.test(ua), mobile = ios || android || /mobile/i.test(ua);
+    let html;
+    if (ios) html = '<ol><li>Buka lacakduit.asia di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li></ol>';
+    else if (android) html = edge
+      ? '<ol><li>Ketuk menu <b>☰</b> di bagian bawah Edge.</li><li>Pilih <b>Tambahkan ke ponsel</b> (Add to phone).</li><li>Ketuk <b>Instal</b>.</li></ol>'
+      : '<ol><li>Ketuk menu <b>⋮</b> di Chrome.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol>';
+    else if (edge) html = '<ol><li>Klik menu <b>⋯</b> di pojok kanan atas Edge.</li><li>Pilih <b>More tools</b> (Alat lainnya) → <b>Apps</b> (Aplikasi).</li><li>Klik <b>Install this site as an app</b> (Instal situs ini sebagai aplikasi), lalu <b>Install</b>.</li></ol><p>Atau klik ikon <b>⊕</b> di kolom alamat jika ada.</p>';
+    else html = '<ol><li>Klik ikon pasang <b>⊕</b> di kolom alamat, atau menu <b>⋮</b> di pojok kanan atas Chrome.</li><li>Pilih <b>Cast, save, and share</b> → <b>Install page as app</b> (Instal halaman sebagai aplikasi).</li><li>Klik <b>Install</b>.</li></ol>';
+    box.innerHTML = html + '<p>Jika opsi tidak muncul, aplikasi mungkin sudah terpasang.</p>';
   }
   const dlg = document.querySelector('#install-help-dialog');
   if (dlg && !dlg.open) dlg.showModal();

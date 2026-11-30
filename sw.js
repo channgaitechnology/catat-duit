@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lacakduit-v28';
+const CACHE_NAME = 'lacakduit-v29';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

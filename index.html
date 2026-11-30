@@ -47,6 +47,7 @@
       <button type="button" class="auth-lang-btn" id="auth-lang-id" onclick="setLanguage('id')">🇮🇩 ID</button>
       <button type="button" class="auth-lang-btn" id="auth-lang-en" onclick="setLanguage('en')">🇬🇧 EN</button>
     </div>
+    <button type="button" class="install-btn auth-install" data-install-btn hidden>⬇️ Pasang Aplikasi</button>
     <div class="auth-container">
       <!-- Panel Informasi Aplikasi -->
       <div class="auth-info-pane">
@@ -167,6 +168,7 @@
         <div class="top-actions">
           <span id="network-badge" class="network-badge online" title="Status koneksi">● Online</span>
           <span class="today" id="today"></span>
+          <button id="install-top" class="settings-button" type="button" data-install-btn hidden aria-label="Pasang aplikasi" title="Pasang aplikasi"><span class="settings-button-icon">⬇️</span><span class="settings-button-text">Pasang App</span></button>
           <button id="open-notes-top" class="settings-button" type="button" aria-label="Catatan" title="Catatan"><span class="settings-button-icon">📔</span><span class="settings-button-text">Catatan</span></button>
           <button id="open-share-top" class="settings-button share-top-button" type="button" aria-label="Bantu keluarga & teman" title="Bantu keluarga & teman"><span class="settings-button-icon">🤝</span><span class="settings-button-text">Bantu keluarga &amp; teman</span></button>
           <button id="open-settings-top" class="settings-button" type="button" aria-label="Pengaturan" title="Pengaturan"><span class="settings-button-icon">⚙</span><span class="settings-button-text">Pengaturan</span></button>
@@ -504,6 +506,13 @@
 
   <dialog id="edit-transaction-dialog"><form method="dialog" id="edit-transaction-form"><input type="hidden" name="id" id="edit-tx-id" /><div class="dialog-heading"><div><span class="eyebrow">PERBARUI ENERGI</span><h2>Edit Transaksi</h2></div><button type="button" class="close-button" formnovalidate aria-label="Tutup">×</button></div><label>Nama transaksi<input name="name" id="edit-tx-name" required /></label><div class="form-row"><label>Jenis<select name="type" id="edit-tx-type"><option value="expense">Uang keluar</option><option value="income">Uang masuk</option></select></label><label>Kategori<select name="category" id="edit-tx-category"><option>Makan & minum</option><option>Tempat tinggal</option><option>Transportasi</option><option>Gaji</option><option>Freelance</option><option>Lainnya</option><option value="__add_new__">+ Tambah kategori baru...</option></select></label></div><div class="form-row form-row-3"><label>Volume (opsional)<input name="quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="2" /></label><label>Satuan (opsional)<input name="unit" maxlength="20" placeholder="liter, kg, pcs" /></label><label>Harga satuan (Rp)<input name="unit_price" type="number" min="0" step="any" inputmode="numeric" placeholder="2000" /></label></div><div class="form-row"><label>Jumlah / harga asal (Rp)<input name="amount" id="edit-tx-amount" type="number" min="1" step="any" /></label><label>Diskon (opsional)<span class="discount-wrap"><input name="discount" type="number" min="0" step="any" inputmode="decimal" placeholder="0" /><select name="discount_type" aria-label="Jenis diskon"><option value="rp">Rp</option><option value="pct">%</option></select></span></label></div><div class="price-preview" data-price-preview hidden></div><label>Tanggal<input name="date" id="edit-tx-date" type="date" required /></label><button class="primary-button submit-button" value="default">Simpan Perubahan <span>✓</span></button></form></dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <dialog id="install-help-dialog">
+    <div class="settings-body">
+      <div class="dialog-heading"><div><span class="eyebrow">PASANG APLIKASI</span><h2>⬇️ Pasang Lacak Duit</h2></div><button type="button" class="close-button" id="install-help-close" aria-label="Tutup">×</button></div>
+      <p>Pasang agar Lacak Duit terbuka seperti aplikasi biasa dari layar utama HP atau komputer, lebih cepat dan bisa dipakai offline.</p>
+      <div id="install-help-text" class="install-help-text"></div>
+    </div>
+  </dialog>
   <dialog id="notes-dialog">
     <div class="settings-body notes-body">
       <div class="dialog-heading"><div><span class="eyebrow">BUKU CATATAN</span><h2>📔 Catatan</h2></div><button type="button" class="close-button" id="notes-close" aria-label="Tutup">×</button></div>
@@ -785,5 +794,6 @@
   <script src="js/13-share.js"></script>
   <script src="js/14-notes.js"></script>
   <script src="js/15-category-combobox.js"></script>
+  <script src="js/16-install.js"></script>
 </body>
 </html>

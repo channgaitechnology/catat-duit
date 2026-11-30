@@ -1362,3 +1362,13 @@ html.desktop-site-mode .auth-screen {
 .cat-combo-list li.active { background: #eaf1e2; font-weight: 600; }
 .cat-combo-list li.special { color: #5f7a4a; border-top: 1px dashed #e4e9e2; }
 .cat-combo-list li.empty { color: #9aa39c; cursor: default; }
+
+/* ===== Tombol pasang aplikasi ===== */
+.install-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid #9bb87c; background: #eef5e6; color: #2e5233; font: 700 13px var(--sans); padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+.install-btn:active { background: #e0edd2; }
+.install-btn[hidden], .settings-button[hidden] { display: none !important; }
+.auth-install { margin: 10px auto 0; display: flex; }
+.install-help-text ol { padding-left: 20px; line-height: 1.7; font-size: 14px; }
+.install-help-text p { font-size: 13px; color: #738075; }
+@media (max-width: 700px) { #install-top .settings-button-text { display: none; } #install-top { min-width: 0; } }
+@media (max-width: 700px) { #install-top { flex: 0 0 36px; width: 36px; padding: 0; margin-right: 4px; } #install-top .settings-button-icon { font-size: 22px; } }

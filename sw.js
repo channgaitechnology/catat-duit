@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lacakduit-v26';
+const CACHE_NAME = 'lacakduit-v28';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -20,6 +20,7 @@ const STATIC_ASSETS = [
   '/js/13-share.js',
   '/js/14-notes.js',
   '/js/15-category-combobox.js',
+  '/js/16-install.js',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

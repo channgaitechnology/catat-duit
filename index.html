@@ -184,6 +184,12 @@
             <div class="eyebrow"><span class="eyebrow-line"></span> KEUANGAN SADAR ENERGI</div>
             <h1 id="welcome-title">Halo, Lacak Duit <span class="wave">✳</span></h1>
             <p class="subtitle">Setiap rupiah adalah energi. Yuk, lihat seberapa jauh ia membawamu.</p>
+            <div class="month-filter" role="group" aria-label="Pilih bulan">
+              <button type="button" class="mf-btn" id="ov-month-prev" aria-label="Bulan sebelumnya">‹</button>
+              <select id="ov-month-select" aria-label="Pilih bulan"></select>
+              <button type="button" class="mf-btn" id="ov-month-next" aria-label="Bulan berikutnya">›</button>
+              <button type="button" class="mf-now" id="ov-month-now" hidden>Bulan ini</button>
+            </div>
           </div>
           <button id="add-transaction" class="primary-button"><span>＋</span> Catat transaksi</button>
         </div>
@@ -308,6 +314,13 @@
             <button type="button" class="tx-filter-pill active" data-tx-filter="all">Semua</button>
             <button type="button" class="tx-filter-pill" data-tx-filter="income">Uang Masuk (↙)</button>
             <button type="button" class="tx-filter-pill" data-tx-filter="expense">Uang Keluar (↗)</button>
+          </div>
+
+          <div class="tx-period-bar">
+            <label>Bulan<select id="tx-month-filter" aria-label="Filter bulan"></select></label>
+            <label>Dari tanggal<input type="date" id="tx-date-from" /></label>
+            <label>Sampai tanggal<input type="date" id="tx-date-to" /></label>
+            <button type="button" class="secondary-button" id="tx-period-reset" hidden>Reset filter</button>
           </div>
 
           <div class="transaction-table">

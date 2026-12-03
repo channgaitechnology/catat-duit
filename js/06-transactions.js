@@ -2,6 +2,23 @@
 // Manajemen daftar transaksi, accordion per tanggal, pencarian, filter, input modal, edit, dan navigasi keyboard
 
 let txKindFilter = 'all';
+let txMonthFilter = ''; // '' = semua bulan
+let txDateFrom = '';
+let txDateTo = '';
+
+function renderTxPeriodFilter() {
+  const sel = document.querySelector('#tx-month-filter');
+  if (!sel) return;
+  const keys = Array.from(new Set(records.map(r => monthKey(r.record_date)).filter(k => /^\d{4}-\d{2}$/.test(k)))).sort().reverse();
+  if (txMonthFilter && !keys.includes(txMonthFilter)) keys.unshift(txMonthFilter);
+  const html = `<option value="">${t('Semua bulan')}</option>` + keys.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+  if (sel._html !== html) { sel.innerHTML = html; sel._html = html; }
+  sel.value = txMonthFilter;
+  const active = txMonthFilter || txDateFrom || txDateTo;
+  const rb = document.querySelector('#tx-period-reset');
+  if (rb) rb.hidden = !active;
+}
+
 
 function toggleDateCollapse(dateKey) {
   if (collapsedDates.has(dateKey)) {
@@ -21,6 +38,11 @@ function renderRows() {
     rows = rows.filter(r => r.kind === 'expense');
   }
 
+  if (txMonthFilter) rows = rows.filter(r => monthKey(r.record_date) === txMonthFilter);
+  if (txDateFrom) rows = rows.filter(r => r.record_date >= txDateFrom);
+  if (txDateTo) rows = rows.filter(r => r.record_date <= txDateTo);
+  renderTxPeriodFilter();
+
   if (txSearchQuery) {
     const q = txSearchQuery.toLowerCase().trim();
     rows = rows.filter(r => (r.title && r.title.toLowerCase().includes(q)) || (r.category && r.category.toLowerCase().includes(q)) || (r.record_date && r.record_date.includes(q)));
@@ -34,7 +56,7 @@ function renderRows() {
   if (!host) return;
 
   if (!rows.length) {
-    host.innerHTML = `<div class="empty-state">${txSearchQuery ? 'Tidak ada transaksi yang cocok dengan pencarian.' : 'Belum ada transaksi. Catat gerak energi pertamamu.'}</div>`;
+    host.innerHTML = `<div class="empty-state">${(txSearchQuery || txMonthFilter || txDateFrom || txDateTo) ? 'Tidak ada transaksi yang cocok dengan pencarian.' : 'Belum ada transaksi. Catat gerak energi pertamamu.'}</div>`;
     return;
   }
 
@@ -454,6 +476,27 @@ if (searchInput) {
     renderRows();
   });
 }
+
+document.querySelector('#tx-month-filter')?.addEventListener('change', e => {
+  txMonthFilter = e.target.value;
+  if (txMonthFilter) { txDateFrom = ''; txDateTo = ''; document.querySelector('#tx-date-from').value = ''; document.querySelector('#tx-date-to').value = ''; }
+  renderRows();
+});
+['#tx-date-from', '#tx-date-to'].forEach(sel => document.querySelector(sel)?.addEventListener('change', e => {
+  if (sel === '#tx-date-from') txDateFrom = e.target.value; else txDateTo = e.target.value;
+  if (txDateFrom && txDateTo && txDateFrom > txDateTo) {
+    // tukar otomatis jika terbalik
+    [txDateFrom, txDateTo] = [txDateTo, txDateFrom];
+    document.querySelector('#tx-date-from').value = txDateFrom; document.querySelector('#tx-date-to').value = txDateTo;
+  }
+  if (txDateFrom || txDateTo) txMonthFilter = '';
+  renderRows();
+}));
+document.querySelector('#tx-period-reset')?.addEventListener('click', () => {
+  txMonthFilter = ''; txDateFrom = ''; txDateTo = '';
+  document.querySelector('#tx-date-from').value = ''; document.querySelector('#tx-date-to').value = '';
+  renderRows();
+});
 
 document.querySelector('#add-transaction-tx-view')?.addEventListener('click', () => {
   openAddTransactionDialog();

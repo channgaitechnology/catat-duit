@@ -1,8 +1,58 @@
 // js/05-render.js
 // Logika kalkulasi ringkasan keuangan, runway energi hidup, metrik bulanan, dan sinkronisasi saldo kas
 
+// ===== Filter bulan Ringkasan =====
+var ovMonth = null; // null = bulan berjalan
+function getOverviewKey() { return ovMonth || monthKey(today()); }
+function monthLabel(key) {
+  try {
+    const [y, m] = key.split('-').map(Number);
+    return new Intl.DateTimeFormat(APP_LOCALE, { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+  } catch (_) { return key; }
+}
+function monthKeysFromRecords(extra) {
+  const set = new Set(records.map(r => monthKey(r.record_date)).filter(k => /^\d{4}-\d{2}$/.test(k)));
+  set.add(monthKey(today()));
+  if (extra) set.add(extra);
+  return Array.from(set).sort().reverse();
+}
+function shiftMonthKey(key, delta) {
+  const [y, m] = key.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function renderOverviewMonthFilter() {
+  const sel = document.querySelector('#ov-month-select');
+  if (!sel) return;
+  const cur = getOverviewKey();
+  const keys = monthKeysFromRecords(cur);
+  const html = keys.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+  if (sel._html !== html || sel._lang !== currentLang) { sel.innerHTML = html; sel._html = html; sel._lang = currentLang; }
+  sel.value = cur;
+  const isNow = cur === monthKey(today());
+  const nextBtn = document.querySelector('#ov-month-next');
+  if (nextBtn) nextBtn.disabled = isNow;
+  const nowBtn = document.querySelector('#ov-month-now');
+  if (nowBtn) nowBtn.hidden = isNow;
+  const lbl = isNow ? 'BULAN INI' : monthLabel(cur).toUpperCase();
+  document.querySelectorAll('#view-overview .metric-caption').forEach(el => { if (el.textContent !== lbl) el.textContent = lbl; });
+  const sub = document.querySelector('#view-overview .spending-panel .panel-heading p');
+  if (sub) sub.textContent = isNow ? 'Pengeluaran bulan ini berdasarkan kategori (Klik bar untuk melihat rincian)' : 'Pengeluaran per kategori (Klik bar untuk melihat rincian)';
+  const tot = document.querySelector('.spending-summary-badge span');
+  if (tot) tot.textContent = isNow ? 'Total pengeluaran bulan ini:' : 'Total pengeluaran:';
+}
+function setOverviewMonth(key) {
+  ovMonth = key && key !== monthKey(today()) ? key : null;
+  render();
+}
+document.querySelector('#ov-month-select')?.addEventListener('change', e => setOverviewMonth(e.target.value));
+document.querySelector('#ov-month-prev')?.addEventListener('click', () => setOverviewMonth(shiftMonthKey(getOverviewKey(), -1)));
+document.querySelector('#ov-month-next')?.addEventListener('click', () => { if (getOverviewKey() < monthKey(today())) setOverviewMonth(shiftMonthKey(getOverviewKey(), 1)); });
+document.querySelector('#ov-month-now')?.addEventListener('click', () => setOverviewMonth(null));
+
 function render() {
-  const key = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit' }).format(new Date());
+  const key = getOverviewKey();
+  renderOverviewMonthFilter();
   const current = records.filter(r => monthKey(r.record_date) === key);
 
   const incomeRecords = current.filter(r => r.kind === 'income');
@@ -122,14 +172,14 @@ function renderSpendingBarChart(totalExpense) {
   const chartHost = document.querySelector('#horizontal-bar-chart');
   if (!chartHost) return;
 
-  const currentKey = monthKey(today());
+  const currentKey = getOverviewKey();
   const byCategory = {};
   records.filter(r => r.kind === 'expense' && monthKey(r.record_date) === currentKey)
     .forEach(r => byCategory[r.category] = (byCategory[r.category] || 0) + Number(r.amount));
 
   const sortedCategories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
   if (!sortedCategories.length || totalExpense <= 0) {
-    chartHost.innerHTML = '<div class="empty-state">Belum ada pengeluaran yang dicatat bulan ini.</div>';
+    chartHost.innerHTML = '<div class="empty-state">'+(getOverviewKey()===monthKey(today())?'Belum ada pengeluaran yang dicatat bulan ini.':'Tidak ada pengeluaran pada bulan ini.')+'</div>';
     return;
   }
 
@@ -177,7 +227,7 @@ function openCategoryDetail(catName, period = 'month') {
   const dialog = document.querySelector('#category-detail-dialog');
   if (!dialog) return;
 
-  const currentKey = monthKey(today());
+  const currentKey = getOverviewKey();
   let filtered = [];
   if (period === 'month') {
     filtered = records.filter(r => r.kind === 'expense' && r.category === catName && monthKey(r.record_date) === currentKey);
@@ -215,7 +265,7 @@ function openCategoryDetail(catName, period = 'month') {
 
   const metaEl = document.querySelector('#cat-detail-meta');
   if (metaEl) {
-    metaEl.textContent = `${filtered.length} transaksi · ${pct}% dari total pengeluaran ${period === 'month' ? 'bulan ini' : 'sepanjang waktu'}`;
+    metaEl.textContent = `${filtered.length} transaksi · ${pct}% dari total pengeluaran${period === 'month' ? (currentKey === monthKey(today()) ? ' bulan ini' : ` (${monthLabel(currentKey)})`) : ' sepanjang waktu'}`;
   }
 
   // Update status tab aktif

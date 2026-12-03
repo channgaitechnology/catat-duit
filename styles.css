@@ -1372,3 +1372,15 @@ html.desktop-site-mode .auth-screen {
 .install-help-text p { font-size: 13px; color: #738075; }
 @media (max-width: 700px) { #install-top .settings-button-text { display: none; } #install-top { min-width: 0; } }
 @media (max-width: 700px) { #install-top { flex: 0 0 36px; width: 36px; padding: 0; margin-right: 4px; } #install-top .settings-button-icon { font-size: 22px; } }
+
+/* ===== Filter bulan & periode ===== */
+.month-filter { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.month-filter select { height: 38px; border: 1.5px solid #cfdcc3; border-radius: 10px; background: #fff; padding: 0 12px; font: 600 13px var(--sans); color: var(--ink); min-width: 150px; }
+.mf-btn { width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid #cfdcc3; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); }
+.mf-btn:disabled { opacity: .35; cursor: default; }
+.mf-now { height: 38px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #9bb87c; background: #eef5e6; color: #2e5233; font: 700 12px var(--sans); cursor: pointer; }
+.tx-period-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 0 0 14px; }
+.tx-period-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #738075; }
+.tx-period-bar select, .tx-period-bar input { height: 38px; border: 1.5px solid #e4e9e2; border-radius: 10px; padding: 0 10px; font: 13px var(--sans); background: #fff; min-width: 140px; }
+.tx-period-bar .secondary-button { height: 38px; }
+@media (max-width: 560px) { .tx-period-bar label { flex: 1 1 45%; } .tx-period-bar select, .tx-period-bar input { min-width: 0; width: 100%; } .tx-period-bar label:first-child { flex-basis: 100%; } }

@@ -264,6 +264,7 @@ function pricingFields(pr) {
   };
 }
 function updatePricePreview(form) {
+  if (typeof syncDiscountChips === 'function') syncDiscountChips(form);
   const pr = readPricing(form);
   const amountEl = form.querySelector('[name=amount]');
   if (amountEl) {
@@ -292,6 +293,28 @@ function txDetailHtml(r) {
   ['input', 'change'].forEach(ev => f.addEventListener(ev, e => {
     if (e.target.matches('[name=quantity],[name=unit_price],[name=discount],[name=discount_type],[name=amount]')) updatePricePreview(f);
   }));
+});
+function syncDiscountChips(f) {
+  const type = f.querySelector('[name=discount_type]')?.value;
+  const val = parseFloat(f.querySelector('[name=discount]')?.value);
+  f.querySelectorAll('.dc-chip').forEach(c => c.classList.toggle('active', type === 'pct' && val === Number(c.dataset.pct)));
+}
+['#transaction-form', '#edit-transaction-form'].forEach(sel => {
+  const f = document.querySelector(sel);
+  if (!f) return;
+  f.addEventListener('click', e => {
+    const chip = e.target.closest('.dc-chip');
+    if (!chip) return;
+    const di = f.querySelector('[name=discount]'), dt = f.querySelector('[name=discount_type]');
+    const already = chip.classList.contains('active');
+    dt.value = 'pct';
+    di.value = already ? '' : chip.dataset.pct;
+    if (already) dt.value = 'rp';
+    updatePricePreview(f);
+  });
+  f.addEventListener('input', () => syncDiscountChips(f));
+  f.addEventListener('change', () => syncDiscountChips(f));
+  f.addEventListener('reset', () => setTimeout(() => syncDiscountChips(f), 0));
 });
 function validatePricing(pr) {
   if (pr.gross <= 0) { showToast('Isi jumlah atau volume dan harga satuan.', 'warning'); return false; }

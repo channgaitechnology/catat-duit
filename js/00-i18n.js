@@ -365,6 +365,8 @@ const I18N_EN = {
   'Lunas': 'Settled',
   'Profil': 'Profile',
   'Bantu keluarga & teman': 'Help family & friends',
+  'Diskon cepat:': 'Quick discount:',
+  'Pilihan diskon persen': 'Percent discount options',
   'Pilih bulan': 'Select month',
   'Bulan sebelumnya': 'Previous month',
   'Bulan berikutnya': 'Next month',

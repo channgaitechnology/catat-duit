@@ -1384,3 +1384,8 @@ html.desktop-site-mode .auth-screen {
 .tx-period-bar select, .tx-period-bar input { height: 38px; border: 1.5px solid #e4e9e2; border-radius: 10px; padding: 0 10px; font: 13px var(--sans); background: #fff; min-width: 140px; }
 .tx-period-bar .secondary-button { height: 38px; }
 @media (max-width: 560px) { .tx-period-bar label { flex: 1 1 45%; } .tx-period-bar select, .tx-period-bar input { min-width: 0; width: 100%; } .tx-period-bar label:first-child { flex-basis: 100%; } }
+
+.discount-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; }
+.dc-label { font-size: 11px; color: #738075; margin-right: 2px; }
+.dc-chip { height: 30px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #cfdcc3; background: #fff; color: var(--ink); font: 700 12px var(--sans); cursor: pointer; }
+.dc-chip.active { background: #2e5233; border-color: #2e5233; color: #fff; }

@@ -351,9 +351,14 @@ document.querySelector('#add-transaction')?.addEventListener('click', openAddTra
 
 const txForm = document.querySelector('#transaction-form');
 if (txForm) {
+  let lastSubmitSig = '', lastSubmitAt = 0;
   txForm.addEventListener('submit', async e => {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
+    // Cegah input ganda: klik/Enter dua kali atau ketukan berulang pada transaksi yang sama
+    const sig = [d.get('name'), d.get('type'), d.get('category'), d.get('amount'), d.get('quantity'), d.get('unit_price'), d.get('discount'), d.get('date')].join('|');
+    if (sig === lastSubmitSig && Date.now() - lastSubmitAt < 4000) return;
+    lastSubmitSig = sig; lastSubmitAt = Date.now();
     const tempId = 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     const pr = readPricing(e.currentTarget);
     if (!validatePricing(pr)) return;
@@ -408,7 +413,13 @@ if (txForm) {
       if (error) throw error;
       if (data && data[0]) {
         const idx = records.findIndex(r => r.id === tempId);
-        if (idx !== -1) records[idx] = data[0];
+        const already = records.some(r => String(r.id) === String(data[0].id));
+        if (idx !== -1) {
+          // Realtime bisa sudah menambahkan data asli lebih dulu; hindari baris ganda
+          if (already) records.splice(idx, 1); else records[idx] = data[0];
+        } else if (!already) {
+          records.push(data[0]);
+        }
         setCachedData(STORAGE_KEY_RECORDS, records);
         render();
       }

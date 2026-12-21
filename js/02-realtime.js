@@ -16,7 +16,10 @@ function handleRealtimeRecordChange(payload) {
   const { eventType, new: newRec, old: oldRec } = payload;
   if (eventType === 'INSERT') {
     if (!records.some(r => String(r.id) === String(newRec.id))) {
-      records.push(newRec);
+      // Ganti baris sementara (belum punya id server) yang sama persis, supaya tidak tampil dobel
+      const ti = records.findIndex(r => String(r.id).startsWith('temp-') && r.title === newRec.title && r.kind === newRec.kind &&
+        Number(r.amount) === Number(newRec.amount) && r.record_date === newRec.record_date);
+      if (ti !== -1) records[ti] = newRec; else records.push(newRec);
     } else {
       const idx = records.findIndex(r => String(r.id) === String(newRec.id));
       if (idx !== -1) records[idx] = newRec;

@@ -1385,7 +1385,16 @@ html.desktop-site-mode .auth-screen {
 .tx-period-bar .secondary-button { height: 38px; }
 @media (max-width: 560px) { .tx-period-bar label { flex: 1 1 45%; } .tx-period-bar select, .tx-period-bar input { min-width: 0; width: 100%; } .tx-period-bar label:first-child { flex-basis: 100%; } }
 
-.discount-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; }
-.dc-label { font-size: 11px; color: #738075; margin-right: 2px; }
-.dc-chip { height: 30px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #cfdcc3; background: #fff; color: var(--ink); font: 700 12px var(--sans); cursor: pointer; }
-.dc-chip.active { background: #2e5233; border-color: #2e5233; color: #fff; }
+
+/* ===== Form transaksi: 3 kolom sama lebar ===== */
+.tx-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+.tx-grid .form-row, .tx-grid .form-row-3 { display: contents; }
+.tx-grid > .dialog-heading, .tx-grid > .submit-button, .tx-grid > .price-preview { grid-column: 1 / -1; }
+.tx-grid > .price-preview { grid-column: 2 / -1; align-self: end; margin-bottom: 14px; }
+.tx-grid label { min-width: 0; }
+@media (max-width: 560px) {
+  .tx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .tx-grid > .price-preview { grid-column: 1 / -1; }
+  .tx-grid .form-row-3 label:last-child { grid-column: auto; }
+  .tx-grid > label:first-of-type, .tx-grid > .form-row > label:has([name=unit_price]) { grid-column: 1 / -1; }
+}

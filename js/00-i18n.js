@@ -365,6 +365,8 @@ const I18N_EN = {
   'Lunas': 'Settled',
   'Profil': 'Profile',
   'Bantu keluarga & teman': 'Help family & friends',
+  'Nama toko (opsional)': 'Store name (optional)',
+  'Contoh: Indomaret': 'Example: Indomaret',
   'Diskon cepat:': 'Quick discount:',
   'Pilihan diskon persen': 'Percent discount options',
   'Pilih bulan': 'Select month',

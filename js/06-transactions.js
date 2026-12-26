@@ -149,7 +149,7 @@ function openEditTransaction(id) {
   const ef = document.querySelector('#edit-transaction-form');
   if (ef) {
     const set = (n, v) => { const el = ef.querySelector('[name=' + n + ']'); if (el) el.value = v == null ? '' : v; };
-    set('quantity', tx.quantity); set('unit', tx.unit); set('unit_price', tx.unit_price);
+    set('store', tx.store); set('quantity', tx.quantity); set('unit', tx.unit); set('unit_price', tx.unit_price);
     set('discount', tx.discount > 0 ? tx.discount : ''); set('discount_type', 'rp');
   }
   const editDate = document.querySelector('#edit-tx-date');
@@ -252,7 +252,8 @@ function readPricing(form) {
     discount = form.querySelector('[name=discount_type]')?.value === 'pct' ? Math.round(gross * Math.min(disc, 100) / 100) : Math.round(disc);
   }
   const total = gross - discount;
-  return { auto, gross, discount, total, quantity: auto || (qty && qty > 0) ? qty : null, unit: unit || null, unit_price: up };
+  const store = (form.querySelector('[name=store]')?.value || '').trim().slice(0, 80) || null;
+  return { auto, gross, discount, total, store, quantity: auto || (qty && qty > 0) ? qty : null, unit: unit || null, unit_price: up };
 }
 function pricingFields(pr) {
   return {
@@ -260,11 +261,11 @@ function pricingFields(pr) {
     quantity: pr.quantity > 0 ? pr.quantity : null,
     unit: pr.unit,
     unit_price: pr.quantity > 0 && pr.unit_price !== null ? pr.unit_price : null,
-    discount: pr.discount > 0 ? pr.discount : null
+    discount: pr.discount > 0 ? pr.discount : null,
+    store: pr.store
   };
 }
 function updatePricePreview(form) {
-  if (typeof syncDiscountChips === 'function') syncDiscountChips(form);
   const pr = readPricing(form);
   const amountEl = form.querySelector('[name=amount]');
   if (amountEl) {
@@ -284,6 +285,7 @@ function txDetailHtml(r) {
   const parts = [];
   if (r.quantity && r.unit_price != null) parts.push(`${Number(r.quantity)} ${escapeHtml(r.unit || '')} × ${rupiah(r.unit_price)}`);
   else if (r.quantity) parts.push(`${Number(r.quantity)} ${escapeHtml(r.unit || '')}`);
+  if (r.store) parts.push(`🏪 ${escapeHtml(r.store)}`);
   if (r.discount > 0) parts.push(`${escapeHtml(t('Diskon'))} ${rupiah(r.discount)}`);
   return parts.length ? `<small class="tx-detail">${parts.join(' · ')}</small>` : '';
 }
@@ -293,28 +295,6 @@ function txDetailHtml(r) {
   ['input', 'change'].forEach(ev => f.addEventListener(ev, e => {
     if (e.target.matches('[name=quantity],[name=unit_price],[name=discount],[name=discount_type],[name=amount]')) updatePricePreview(f);
   }));
-});
-function syncDiscountChips(f) {
-  const type = f.querySelector('[name=discount_type]')?.value;
-  const val = parseFloat(f.querySelector('[name=discount]')?.value);
-  f.querySelectorAll('.dc-chip').forEach(c => c.classList.toggle('active', type === 'pct' && val === Number(c.dataset.pct)));
-}
-['#transaction-form', '#edit-transaction-form'].forEach(sel => {
-  const f = document.querySelector(sel);
-  if (!f) return;
-  f.addEventListener('click', e => {
-    const chip = e.target.closest('.dc-chip');
-    if (!chip) return;
-    const di = f.querySelector('[name=discount]'), dt = f.querySelector('[name=discount_type]');
-    const already = chip.classList.contains('active');
-    dt.value = 'pct';
-    di.value = already ? '' : chip.dataset.pct;
-    if (already) dt.value = 'rp';
-    updatePricePreview(f);
-  });
-  f.addEventListener('input', () => syncDiscountChips(f));
-  f.addEventListener('change', () => syncDiscountChips(f));
-  f.addEventListener('reset', () => setTimeout(() => syncDiscountChips(f), 0));
 });
 function validatePricing(pr) {
   if (pr.gross <= 0) { showToast('Isi jumlah atau volume dan harga satuan.', 'warning'); return false; }
@@ -390,6 +370,7 @@ if (txForm) {
         unit: newRecord.unit,
         unit_price: newRecord.unit_price,
         discount: newRecord.discount,
+        store: newRecord.store,
         record_date: newRecord.record_date
       }, tempId });
       showToast('Transaksi tersimpan lokal (Mode Offline).', 'warning');
@@ -407,6 +388,7 @@ if (txForm) {
         unit: newRecord.unit,
         unit_price: newRecord.unit_price,
         discount: newRecord.discount,
+        store: newRecord.store,
         record_date: newRecord.record_date
       }).select();
 
@@ -435,6 +417,7 @@ if (txForm) {
         unit: newRecord.unit,
         unit_price: newRecord.unit_price,
         discount: newRecord.discount,
+        store: newRecord.store,
         record_date: newRecord.record_date
       }, tempId });
       showToast('Koneksi terputus. Transaksi disimpan lokal dan akan disinkronkan saat online.', 'warning');
